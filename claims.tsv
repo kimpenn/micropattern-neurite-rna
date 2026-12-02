@@ -39,6 +39,8 @@ library_exon_counts_max_millions	Quality control	19.8	0.05	qc	exon_counts_max_mi
 library_exon_counts_q1_millions	Quality control	4.3	0.05	qc	exon_counts_q1_millions	
 library_exon_counts_q3_millions	Quality control	8.6	0.05	qc	exon_counts_q3_millions	
 deseq2_micropattern_de	DESeq2	1080	0	deseq2	micropattern_de	
+deseq2_micropattern_up	DESeq2	632	0	deseq2	micropattern_up	
+deseq2_micropattern_down	DESeq2	448	0	deseq2	micropattern_down	
 deseq2_micropattern_tested	DESeq2	11356	0	deseq2	micropattern_tested	
 deseq2_micropattern_na_padj	DESeq2	3272	0	deseq2	micropattern_na_padj	
 deseq2_neurite_higher	DESeq2	806	0	deseq2	neurite_higher	
@@ -143,20 +145,35 @@ cooks_na_mean_ratio	DESeq2	1.19	0.005	cooks	mean_cooks_ratio
 design_check_neurite_soma_animal_de	DESeq2	1379	0	design_check	neurite_soma_animal_de	
 design_check_neurite_soma_batch_de	DESeq2	1024	0	design_check	neurite_soma_batch_de	
 design_check_neurite_soma_overlap	DESeq2	522	0	design_check	neurite_soma_overlap	
-design_check_neurite_soma_lfc_r	DESeq2	0.68	0.005	design_check	neurite_soma_lfc_r	
+design_check_neurite_soma_lfc_r	DESeq2	0.72	0.005	design_check	neurite_soma_lfc_r	
 design_check_proximal_distal_animal_de	DESeq2	764	0	design_check	proximal_distal_animal_de	
 design_check_proximal_distal_batch_de	DESeq2	506	0	design_check	proximal_distal_batch_de	
 design_check_proximal_distal_overlap	DESeq2	228	0	design_check	proximal_distal_overlap	
-design_check_proximal_distal_lfc_r	DESeq2	0.68	0.005	design_check	proximal_distal_lfc_r	
+design_check_proximal_distal_lfc_r	DESeq2	0.63	0.005	design_check	proximal_distal_lfc_r	
 design_check_animal_minus_primary	DESeq2	-6	0	design_check	neurite_soma_animal_minus_primary	
 design_check_animal_set_differs_from_primary	DESeq2	0	0	design_check	neurite_soma_animal_primary_identical	
 go_neuron_bg_neurite_terms	Neurite vs soma	1	0	go_enrichment	neuron_bg_neurite_terms	
 go_neuron_bg_only_cytosolic_ribosome	Neurite vs soma	1	0	go_enrichment	neuron_bg_neurite_only_GO0022626	
 go_neuron_bg_cytosolic_ribosome_padj	Neurite vs soma	0.00066	0.000005	go_enrichment	neuron_bg_GO0022626_padj	
 go_neuron_bg_soma_terms	Neurite vs soma	0	0	go_enrichment	neuron_bg_soma_terms	
-go_published_gprofiler_tables_reproduced	Neurite vs soma	10	0	go_enrichment	published_tables_reproduced	
+go_published_gprofiler_tables_reproduced	Neurite vs soma	11	0	go_enrichment	published_tables_reproduced	
 enrichgo_middleton_themes_recovered	Neurite vs soma	1	0	go_enrichment	enrichgo_neurite_themes_recovered	
-gsea_micropattern_significant	Micropattern vs standard	0	0	go_enrichment	gsea_micropattern_significant	
+go_micropattern_up_GO0033554_padj	Micropattern vs standard	0.038	0.0005	go_enrichment	micropattern_up_GO0033554_padj	
+go_micropattern_up_GO0043067_padj	Micropattern vs standard	0.038	0.0005	go_enrichment	micropattern_up_GO0043067_padj	
+go_micropattern_up_GO0043068_padj	Micropattern vs standard	0.049	0.0005	go_enrichment	micropattern_up_GO0043068_padj	
+go_micropattern_down_GO0006950_padj	Micropattern vs standard	0.008	0.0005	go_enrichment	micropattern_down_GO0006950_padj	
+go_micropattern_up_e114_GO0033554_padj	Micropattern vs standard	0.889	0.0005	go_enrichment	micropattern_up_e114_GO0033554_padj	
+go_micropattern_tested_effective_domain	Micropattern vs standard	10519	0	go_enrichment	micropattern_tested_effective_domain	
+go_micropattern_tested_terms	Micropattern vs standard	3	0	go_enrichment	micropattern_tested_terms	
+go_micropattern_tested_min_padj	Micropattern vs standard	0.018	0.0005	go_enrichment	micropattern_tested_min_padj	
+go_micropattern_tested_max_padj	Micropattern vs standard	0.030	0.0005	go_enrichment	micropattern_tested_max_padj	
+go_micropattern_tested_stress_min_padj	Micropattern vs standard	1.0	0	go_enrichment	micropattern_tested_stress_min_padj	
+gsea_micropattern_significant	Micropattern vs standard	2	0	go_enrichment	gsea_micropattern_significant	
+gsea_micropattern_GO0002181_nes	Micropattern vs standard	1.94	0.005	go_enrichment	gsea_micropattern_GO0002181_nes	
+gsea_micropattern_GO0002181_padj	Micropattern vs standard	0.00054	0.000005	go_enrichment	gsea_micropattern_GO0002181_padj	
+gsea_micropattern_GO0022626_nes	Micropattern vs standard	1.86	0.005	go_enrichment	gsea_micropattern_GO0022626_nes	
+gsea_micropattern_GO0022626_padj	Micropattern vs standard	0.031	0.0005	go_enrichment	gsea_micropattern_GO0022626_padj	
+gsea_published_sheet_reproduced	Micropattern vs standard	1	0	go_enrichment	gsea_published_sheet_equal	
 gsea_neurite_soma_significant	Neurite vs soma	0	0	go_enrichment	gsea_neurite_soma_significant	
 gsea_distal_proximal_significant	Proximal vs distal	0	0	go_enrichment	gsea_distal_proximal_significant	
 gosemsim_bp_pct	Proximal vs distal	67	0.5	gosemsim	bp_similarity_pct	

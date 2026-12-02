@@ -28,6 +28,7 @@ run <- function(samples, design, min_count, min_samples) {
   dds <- dds[rowSums(counts(dds) >= min_count) >= min_samples, ]
   dds <- DESeq(dds, quiet = TRUE)
   coef <- resultsNames(dds)[length(resultsNames(dds))]
+  if ("replaceCounts" %in% assayNames(dds)) counts(dds) <- assays(dds)[["replaceCounts"]]
   res <- lfcShrink(dds, coef = coef, type = "apeglm", quiet = TRUE)
   list(coef = coef, tested = nrow(res), genes = rownames(res)[!is.na(res$padj) & res$padj < 0.05],
        lfc = setNames(res$log2FoldChange, rownames(res)))

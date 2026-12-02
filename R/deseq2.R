@@ -10,6 +10,7 @@ suppressPackageStartupMessages({
 counts <- load_counts()
 
 shrunk_table <- function(dds, coef) {
+  if ("replaceCounts" %in% assayNames(dds)) counts(dds) <- assays(dds)[["replaceCounts"]]
   res <- lfcShrink(dds, coef = coef, type = "apeglm", quiet = TRUE)
   out <- data.frame(gene = rownames(res), as.data.frame(res), row.names = NULL)
   out[order(out$log2FoldChange, decreasing = TRUE), ]

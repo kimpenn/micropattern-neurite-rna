@@ -5,6 +5,8 @@
 # g:Profiler releases and backgrounds:
 #   Supplementary Files 1, 2 and 4, all annotated genes: e112_eg59_p19
 #     (https://biit.cs.ut.ee/gprofiler_archive3/e112_eg59_p19), domain_scope "annotated".
+#   Supplementary File 1, tested genes: e112_eg59_p19, genes passing the micropattern-versus-control
+#     DESeq2 prefilter (>= 5 counts in >= 3 of 21 libraries).
 #   Supplementary File 2, neuron-expressed: e112_eg59_p19, genes passing the neurite-versus-soma
 #     DESeq2 prefilter (>= 3 counts in >= 4 of the 36 libraries, i.e. >= 10% of that contrast's samples).
 #   Supplementary File 3: e112_eg59_p19, genes passing the proximal-versus-distal DESeq2 prefilter
@@ -45,6 +47,7 @@ dist <- libraries(counts, "Distal_Dendrites")
 
 sets <- list(
   micropattern_up = s1$gene[s1$log2FoldChange > 0],
+  micropattern_down = s1$gene[s1$log2FoldChange < 0],
   neurite = s2$gene[s2$log2FoldChange > 0],
   soma = s2$gene[s2$log2FoldChange < 0],
   distal = s4$gene[s4$log2FoldChange > 0],
@@ -93,11 +96,13 @@ gp <- function(query, url, bg = NULL) {
   if (is.null(r)) stop("g:Profiler query failed at ", url)
   res <- r$result[r$result$significant, c("source", "term_id", "term_name", "p_value", "term_size",
                                           "query_size", "intersection_size", "effective_domain_size")]
-  list(version = r$meta$version, terms = res[order(res$source, res$p_value), ])
+  list(version = r$meta$version, terms = res[order(res$source, res$p_value), ],
+       all = r$result[, c("term_id", "p_value", "effective_domain_size")])
 }
 
 runs <- list(
   micropattern_up_annotated = list(sets$micropattern_up, E112, NULL),
+  micropattern_up_tested = list(sets$micropattern_up, E112, f1$gene),
   neurite_annotated = list(sets$neurite, E112, NULL),
   soma_annotated = list(sets$soma, E112, NULL),
   distal_annotated = list(sets$distal, E112, NULL),
@@ -113,6 +118,9 @@ gpres <- lapply(names(runs), function(n) {
   gp(runs[[n]][[1]], runs[[n]][[2]], runs[[n]][[3]])
 })
 names(gpres) <- names(runs)
+mp_dn_ann <- gp(sets$micropattern_down, E112)
+mp_dn_tst <- gp(sets$micropattern_down, E112, f1$gene)
+mp_up_e114 <- gp(sets$micropattern_up, E114)
 
 terms <- do.call(rbind, lapply(names(gpres), function(n) {
   t <- gpres[[n]]$terms
@@ -123,6 +131,7 @@ write_table(terms, "go_gprofiler_terms.tsv")
 
 published <- list(
   micropattern_up_annotated = c("SuppFile1(Micropattern_Control).xlsx", "Micropattern DE GO", "GO Term ID", "P-Value"),
+  micropattern_up_tested = c("SuppFile1(Micropattern_Control).xlsx", "Micropattern DE GO (Tested)", "Term ID", "Adjusted P-Value (g:SCS)"),
   neurite_annotated = c("SuppFile2(Dendrites_Soma).xlsx", "Neurite GO (All Coding Genes)", "GO Term ID", "P-Value"),
   soma_annotated = c("SuppFile2(Dendrites_Soma).xlsx", "Soma GO (All Coding Genes)", "GO Term ID", "P-Value"),
   distal_annotated = c("SuppFile4(Distal_Proximal).xlsx", "Distal GO (All Coding Genes)", "GO Term ID", "P-Value"),
@@ -172,6 +181,9 @@ gsea_terms <- do.call(rbind, lapply(names(gs), function(n) {
   cbind(analysis = n, gs[[n]][, c("ONTOLOGY", "ID", "Description", "setSize", "NES", "pvalue", "p.adjust")])
 }))
 write_table(gsea_terms, "go_gsea_terms.tsv")
+mp_gs <- gs$micropattern_all_tested
+gsea_pub <- read_sheet("SuppFile1(Micropattern_Control).xlsx", "Micropattern GSEA")
+gsea_pub <- gsea_pub[!is.na(gsea_pub[["GO Term ID"]]), ]
 
 # Middleton-style background: >= 1 read in at least half of the 59 libraries.
 middleton_bg <- rownames(counts)[rowSums(counts >= 1) >= ceiling(ncol(counts) / 2)]
@@ -209,9 +221,28 @@ write_kv("go_enrichment", list(
   neuron_bg_GO0022626_padj = pick(nb, "GO:0022626"),
   neuron_bg_soma_terms = nrow(gpres$soma_neuronbg$terms),
   consistent_union_genes = length(sets$consistent_union),
+  micropattern_up_GO0033554_padj = pick(gpres$micropattern_up_annotated$terms, "GO:0033554"),
+  micropattern_up_GO0043067_padj = pick(gpres$micropattern_up_annotated$terms, "GO:0043067"),
+  micropattern_up_GO0043068_padj = pick(gpres$micropattern_up_annotated$terms, "GO:0043068"),
+  micropattern_down_GO0006950_padj = pick(mp_dn_ann$terms, "GO:0006950"),
+  micropattern_up_e114_GO0033554_padj = pick(mp_up_e114$all, "GO:0033554"),
+  micropattern_tested_effective_domain = gpres$micropattern_up_tested$terms$effective_domain_size[1],
+  micropattern_tested_terms = nrow(gpres$micropattern_up_tested$terms),
+  micropattern_tested_min_padj = min(gpres$micropattern_up_tested$terms$p_value),
+  micropattern_tested_max_padj = max(gpres$micropattern_up_tested$terms$p_value),
+  micropattern_tested_stress_min_padj = min(
+    vapply(c("GO:0033554", "GO:0043067", "GO:0043068"),
+           function(id) pick(gpres$micropattern_up_tested$all, id), numeric(1)),
+    pick(mp_dn_tst$all, "GO:0006950")
+  ),
   gsea_micropattern_genes = nrow(f1),
-  gsea_micropattern_significant = sum(gs$micropattern_all_tested$p.adjust < 0.05),
-  gsea_micropattern_min_padj = min(gs$micropattern_all_tested$p.adjust),
+  gsea_micropattern_significant = sum(mp_gs$p.adjust < 0.05),
+  gsea_micropattern_min_padj = min(mp_gs$p.adjust),
+  gsea_micropattern_GO0002181_nes = mp_gs$NES[mp_gs$ID == "GO:0002181"],
+  gsea_micropattern_GO0002181_padj = mp_gs$p.adjust[mp_gs$ID == "GO:0002181"],
+  gsea_micropattern_GO0022626_nes = mp_gs$NES[mp_gs$ID == "GO:0022626"],
+  gsea_micropattern_GO0022626_padj = mp_gs$p.adjust[mp_gs$ID == "GO:0022626"],
+  gsea_published_sheet_equal = setequal(gsea_pub[["GO Term ID"]], mp_gs$ID[mp_gs$p.adjust < 0.05]),
   gsea_neurite_soma_genes = nrow(s2),
   gsea_neurite_soma_significant = sum(gs$neurite_soma_de_only$p.adjust < 0.05),
   gsea_neurite_soma_min_padj = min(gs$neurite_soma_de_only$p.adjust),
